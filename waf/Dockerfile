@@ -20,7 +20,7 @@ RUN cd frontend && npm install && npm run build
 RUN cd backend && npm install
 
 
-# install python dependencies (PEP 668 safe)
+# install python dependencies
 RUN pip3 install --break-system-packages flask requests
 
 
@@ -28,8 +28,8 @@ RUN pip3 install --break-system-packages flask requests
 COPY nginx/nginx.conf /etc/nginx/nginx.conf.template
 
 
-# Render provides PORT dynamically
-EXPOSE 10000
+# Render will provide PORT automatically
+EXPOSE 3000
 
 
 # start all services
