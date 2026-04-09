@@ -2,27 +2,38 @@ FROM node:18
 
 WORKDIR /app
 
-# install python
-RUN apt-get update && apt-get install -y python3 python3-pip nginx
 
-# copy project
+# install system dependencies
+RUN apt-get update && \
+    apt-get install -y python3 python3-full python3-pip nginx gettext-base
+
+
+# copy project files
 COPY . .
 
-# install frontend deps
+
+# install frontend dependencies and build React
 RUN cd frontend && npm install && npm run build
 
-# install backend deps
+
+# install backend dependencies
 RUN cd backend && npm install
 
-# install python deps
-RUN pip3 install -r requirements.txt
 
-# copy nginx config
-RUN rm /etc/nginx/sites-enabled/default
-COPY nginx/nginx.conf /etc/nginx/nginx.conf
+# install python dependencies
+RUN pip3 install --break-system-packages flask requests
 
-EXPOSE 10000
 
-CMD service nginx start && \
+# nginx config template
+COPY nginx/nginx.conf /etc/nginx/nginx.conf.template
+
+
+# Render will provide PORT automatically
+EXPOSE 3000
+
+
+# start all services
+CMD envsubst '$PORT' < /etc/nginx/nginx.conf.template > /etc/nginx/nginx.conf && \
+    nginx && \
     python3 waf/app.py & \
     node backend/server.js
