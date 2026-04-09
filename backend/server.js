@@ -4,11 +4,19 @@ const path = require('path');
 
 const app = express();
 
+
+/* middleware */
 app.use(cors());
 app.use(express.json());
 
+
+/* in-memory storage */
+
 const users = [];
 const posts = [];
+
+
+/* AUTH */
 
 app.post('/auth', (req, res) => {
 
@@ -16,38 +24,56 @@ app.post('/auth', (req, res) => {
 
     if (action === 'register') {
 
-        users.push({ username, password });
+        users.push({
+
+            username,
+            password
+
+        });
 
         return res.json({
-            success: true
+
+            success: true,
+            message: "registered"
+
         });
 
     }
 
+
     if (action === 'login') {
 
         const user = users.find(
+
             u =>
                 u.username === username &&
                 u.password === password
+
         );
 
         if (user) {
 
             return res.json({
+
                 success: true
+
             });
 
         }
 
         return res.status(401).json({
-            success: false
+
+            success: false,
+            message: "invalid"
+
         });
 
     }
 
 });
 
+
+/* POSTS */
 
 app.get('/posts', (req, res) => {
 
@@ -65,21 +91,34 @@ app.post('/posts', (req, res) => {
 
     });
 
-    res.json({ success: true });
+    res.json({
+
+        success: true
+
+    });
 
 });
 
+
+/* SERVE REACT BUILD */
 
 app.use(
 
     express.static(
 
-        path.join(__dirname, '../frontend/build')
+        path.join(
+
+            __dirname,
+            "../frontend/build"
+
+        )
 
     )
 
 );
 
+
+/* ALL OTHER ROUTES → REACT */
 
 app.get(/.*/, (req, res) => {
 
@@ -88,7 +127,7 @@ app.get(/.*/, (req, res) => {
         path.join(
 
             __dirname,
-            '../frontend/build/index.html'
+            "../frontend/build/index.html"
 
         )
 
@@ -97,6 +136,18 @@ app.get(/.*/, (req, res) => {
 });
 
 
+/* INTERNAL PORT */
+
 const PORT = 5001;
 
-app.listen(PORT);
+
+app.listen(PORT, () => {
+
+    console.log(
+
+        "backend running on port",
+        PORT
+
+    );
+
+});
